@@ -138,4 +138,39 @@ extension AuthorizedRequest {
 		grantType: grantType
 	  )
 	}
+
+	/// Returns a copy of the current `AuthorizedRequest` after a token refresh.
+	///
+	/// A refresh response that names credential identifiers replaces the
+	/// current ones: OpenID4VCI 1.0 section 8.2 requires the wallet to use the
+	/// identifiers of the token response it holds, and an issuer may issue new
+	/// ones on every refresh. A response without identifiers keeps the
+	/// current ones.
+	/// - Parameters:
+	///   - newAccessToken: The new `IssuanceAccessToken` to use.
+	///   - newRefreshToken: The new `IssuanceRefreshToken` to use.
+	///   - newCredentialIdentifiers: The identifiers from the refresh response, if any.
+	///   - newTimeStamp: The new `TimeInterval` to use.
+	/// - Returns: A new `AuthorizedRequest` instance with the updated values.
+	func replacing(
+	  accessToken newAccessToken: IssuanceAccessToken,
+	  refreshToken newRefreshToken: IssuanceRefreshToken?,
+	  credentialIdentifiers newCredentialIdentifiers: AuthorizationDetailsIdentifiers?,
+	  timeStamp newTimeStamp: TimeInterval
+	) -> AuthorizedRequest {
+	  let identifiers: AuthorizationDetailsIdentifiers?
+	  if let newCredentialIdentifiers, !newCredentialIdentifiers.isEmpty {
+	    identifiers = newCredentialIdentifiers
+	  } else {
+	    identifiers = credentialIdentifiers
+	  }
+	  return .init(
+		accessToken: newAccessToken,
+		refreshToken: newRefreshToken,
+		credentialIdentifiers: identifiers,
+		timeStamp: newTimeStamp,
+		dPopNonce: dPopNonce,
+		grantType: grantType
+	  )
+	}
 }

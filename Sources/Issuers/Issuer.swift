@@ -1106,7 +1106,7 @@ public extension Issuer {
     dPopNonce: Nonce? = nil
   ) async throws -> AuthorizedRequest {
     if let refreshToken = authorizedRequest.refreshToken {
-        let (accessToken, newRefreshToken, _, _, timeStamp, _) = try await authorizer.refreshAccessToken(
+        let (accessToken, newRefreshToken, identifiers, _, timeStamp, _) = try await authorizer.refreshAccessToken(
           clientId: clientId,
           refreshToken: refreshToken,
           dpopNonce: dPopNonce,
@@ -1115,6 +1115,7 @@ public extension Issuer {
         return authorizedRequest.replacing(
             accessToken: accessToken,
             refreshToken: newRefreshToken,
+            credentialIdentifiers: identifiers,
             timeStamp: timeStamp?.asTimeInterval ?? .zero
           )
     }
@@ -1128,7 +1129,7 @@ public extension Issuer {
     dPopNonce: Nonce?
   ) async throws -> AuthorizedRequest {
     if let refreshToken = authorizedRequest.refreshToken {
-      let (accessToken, refreshToken, _, _, timeStamp, _) = try await authorizer.refreshAccessToken(
+      let (accessToken, refreshToken, identifiers, _, timeStamp, _) = try await authorizer.refreshAccessToken(
         client: client,
         refreshToken: refreshToken,
         dpopNonce: dPopNonce,
@@ -1137,6 +1138,7 @@ public extension Issuer {
       return authorizedRequest.replacing(
         accessToken: accessToken,
         refreshToken: refreshToken,
+        credentialIdentifiers: identifiers,
         timeStamp: timeStamp?.asTimeInterval ?? .zero
       )
     }
